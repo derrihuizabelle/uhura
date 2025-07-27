@@ -1,0 +1,45 @@
+# Leiningen
+target/
+pom.xml
+pom.xml.asc
+*.jar
+*.class
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+.project
+.classpath
+.settings/
+
+# REPL history and temporary files
+.nrepl-port
+.lein-repl-history
+.lein-failures
+.lein-deps-sum
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Clojure LSP and tooling
+.lsp/
+.clj-kondo/.cache/
+
+# Logs
+*.log
+
+# Environment variables
+.env
+.env.local
+
+# Temporary files
+*~
+*.swp
+*.swo
