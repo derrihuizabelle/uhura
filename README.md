@@ -1,103 +1,43 @@
-# UHURA API
+# uhura
 
-Uma API REST simples em Clojure usando Ring e Compojure.
+A small Clojure API that will rewrite technical text in plain language, so that product managers, designers or clients can read it.
 
-## Funcionalidades
+> Work in progress (July 2025). This was my first Clojure API built from scratch. The HTTP layer and the prompt work. The call to the language model is not written yet, so `/translate` returns the prompt it would send.
 
-- CRUD completo para usuários
-- Endpoints JSON
-- Status de saúde da API
-- Tratamento de erros
+## Stack
 
-## Requisitos
+Clojure 1.11, Ring, Jetty, Compojure, ring-json, Leiningen.
 
-- Java 8 ou superior
-- Leiningen
+## Structure
 
-## Como executar
+Organized as ports and adapters (hexagonal):
 
-1. Instale as dependências:
+```
+src/uhura/
+├── core.clj                     # server start, JSON middleware
+├── ports/http_server.clj        # routes
+├── adapters/http_in.clj         # validates the request body
+├── adapters/http_out.clj        # (empty) will shape the response
+└── controllers/translation.clj  # builds the prompt; LLM call goes here
+```
+
+## Endpoints
+
+| Method | Path | What it does |
+|---|---|---|
+| `GET` | `/health` | Status and timestamp |
+| `POST` | `/translate` | Body `{"text": "..."}`. Returns 400 if `text` is not a string. |
+
 ```bash
-lein deps
+lein run            # port 3000; `lein run 8080` for another port
+
+curl -X POST localhost:3000/translate \
+  -H 'Content-Type: application/json' \
+  -d '{"text": "We added a retry with exponential backoff to the consumer."}'
 ```
 
-2. Execute o servidor de desenvolvimento:
-```bash
-lein run
-```
+## Next steps
 
-O servidor será iniciado na porta 3000. Para usar uma porta diferente:
-```bash
-lein run 8080
-```
-
-## Endpoints disponíveis
-
-### Status da API
-- `GET /health` - Retorna o status da API
-
-### Usuários
-- `GET /users` - Lista todos os usuários
-- `GET /users/:id` - Busca um usuário específico
-- `POST /users` - Cria um novo usuário
-- `PUT /users/:id` - Atualiza um usuário existente
-- `DELETE /users/:id` - Remove um usuário
-
-## Exemplos de uso
-
-### Criar um usuário
-```bash
-curl -X POST http://localhost:3000/users \
-  -H "Content-Type: application/json" \
-  -d '{"name": "João Silva", "email": "joao@example.com", "age": 30}'
-```
-
-### Listar usuários
-```bash
-curl http://localhost:3000/users
-```
-
-### Buscar um usuário específico
-```bash
-curl http://localhost:3000/users/1
-```
-
-### Atualizar um usuário
-```bash
-curl -X PUT http://localhost:3000/users/1 \
-  -H "Content-Type: application/json" \
-  -d '{"name": "João Santos", "email": "joao.santos@example.com", "age": 31}'
-```
-
-### Deletar um usuário
-```bash
-curl -X DELETE http://localhost:3000/users/1
-```
-
-### Verificar status da API
-```bash
-curl http://localhost:3000/health
-```
-
-## Estrutura do projeto
-
-```
-uhura/
-├── project.clj          # Configuração do projeto
-├── src/
-│   └── uhura/
-│       └── core.clj     # Código principal da API
-└── README.md           # Este arquivo
-```
-
-## Build para produção
-
-Para gerar um JAR executável:
-```bash
-lein uberjar
-```
-
-Para executar o JAR:
-```bash
-java -jar target/uberjar/uhura-0.1.0-SNAPSHOT-standalone.jar
-``` 
+- Call a language model API from `controllers/translation.clj`
+- Fill `adapters/http_out.clj` and return 400 (not 500) for invalid input
+- Add tests
